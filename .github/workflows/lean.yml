@@ -22,9 +22,15 @@ jobs:
         uses: leanprover/lean-action@24581d74d674803a25a81b10b059c5c0cdd344c6 # v1
         with:
           lake-package-directory: .
-          build: "true"
+          build: "false"
           test: "false"
           lint: "false"
           use-mathlib-cache: "true"
+      # The Frontier lib carries only submodules (no root Frontier.lean), so
+      # the default all-libs build schedules a phantom root module and fails.
+      # Build the proof target explicitly; its imports pull the real Frontier
+      # submodules transitively.
+      - name: Build the Submission proof
+        run: lake build Submission
       - name: Audit transitive axioms of Race.bound
         run: lake env lean VerifierAudit.lean
